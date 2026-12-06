@@ -1544,7 +1544,7 @@ export class ArchiveSceneManager {
     const carrierLeftEdge = stageCarrierX - CANISTER_DIMS.CAP_RADIUS;
     const stripOriginX = stageCarrierX + CANISTER_DIMS.BODY_RADIUS + 0.05;
     const effectiveSlots = this.getEffectiveVisibleSlots();
-    const visibleSlots = Math.min(frameCount, effectiveSlots);
+    const visibleSlots = Math.max(1, Math.min(frameCount, effectiveSlots));
     const windowWidth =
       FILM_STRIP_CONSTANTS.LEAD_GAP + visibleSlots * FILM_STRIP_CONSTANTS.FRAME_WIDTH;
 
@@ -1555,14 +1555,16 @@ export class ArchiveSceneManager {
 
     const rightEdge = stripOriginX + windowWidth;
     const centerX = (carrierLeftEdge + rightEdge) / 2;
-    const halfSpan = (rightEdge - carrierLeftEdge) / 2 + (isPortrait ? 0.22 : 0.54);
+    const halfSpan = (rightEdge - carrierLeftEdge) / 2 + (isPortrait ? 0.22 : 0.34);
 
     const tanHalfV = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     const tanHalfH = tanHalfV * Math.max(rawAspect, 0.40);
-    const minDist = halfSpan / tanHalfH;
+    const minDistForW = halfSpan / tanHalfH;
+    const minDistForV = isPortrait ? 0 : 0.41 / (0.42 * tanHalfV);
+    const minDist = Math.max(minDistForW, minDistForV);
     const baseOverheadDist = Math.hypot(4.26, 1.45);
-    const scale = Math.max(1.08, minDist / baseOverheadDist);
-    const targetZ = isPortrait ? stageCarrierZ + 0.24 : stageCarrierZ;
+    const scale = Math.max(0.65, minDist / baseOverheadDist);
+    const targetZ = isPortrait ? stageCarrierZ + 0.24 : stageCarrierZ + 0.08;
 
     return {
       camPos: new THREE.Vector3(
